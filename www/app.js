@@ -268,7 +268,7 @@ function openSet(){
   }
   D.showModal();
 }
-$('btn-set').onclick=openSet;
+$('btn-set').onclick=openSet;if(window.early)openSet(); // 앱 코드가 오기 전에 누른 경우
 
 /* ---------- 탭, 검색, 시작 ---------- */
 function show(t){$('view-map').hidden=t!=='map';$('view-album').hidden=t!=='album';if(t!=='map'&&cur>=0)closeSheet();for(const x of['map','album'])t===x?$('tab-'+x).setAttribute('aria-current','page'):$('tab-'+x).removeAttribute('aria-current')}
