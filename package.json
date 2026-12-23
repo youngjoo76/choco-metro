@@ -1,0 +1,1 @@
+{"name":"choco-metro","version":"0.1.0","private":true,"scripts":{"start":"npx --yes serve www","sync":"cap sync"},"dependencies":{"@capacitor/android":"^9.2.1","@capacitor/core":"^9.2.1","@capacitor/ios":"^9.2.1"},"devDependencies":{"@capacitor/cli":"^8.7.2"}}

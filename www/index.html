@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>쵸코라떼 원정대</title>
+<meta name="claude:search" content="수도권 지하철 노선도에서 역을 누르면 출구 200m 안에 있는 메가커피 개수와 위치를 보여주고, 방문 사진을 찍어 날짜와 지점을 남기고 역마다 배지를 모으는 앱. 노란색과 초콜릿색 화면에 노선도, 기록하기, 앨범 탭이 있다. 지하철 스탬프, 카페 방문 일기라고도 부를 수 있다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd800">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쵸코원정대">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>쵸코라떼 원정대<small>V1</small></h1>
+  <div class="find">
+    <input id="q" type="search" placeholder="역 이름 검색" aria-label="역 이름 검색" autocomplete="off">
+    <ul id="hits" hidden></ul>
+  </div>
+  <button id="btn-set" class="plain" aria-label="설정">설정</button>
+</header>
+<main>
+  <section id="view-map">
+    <div id="chips" class="scroll"></div>
+    <svg id="metro" role="application" aria-label="지하철 노선도"></svg>
+    <div id="key"><span><i class="k0"></i>200m 안에 없음</span><span><i class="k1">2</i>200m 안 매장 수</span><span><svg class="k2" viewBox="-20 -20 40 40" id="key-badge"></svg>배지 받은 역</span></div>
+    <div id="zoom"><button id="btn-near" aria-label="내 주변 역 찾기">내 주변</button><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
+    <p id="loading">노선도를 불러오는 중…</p>
+  </section>
+  <section id="view-album" hidden></section>
+  <aside id="sheet" hidden aria-label="역 정보"></aside>
+</main>
+<nav>
+  <button id="tab-map" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 18h6l4-12h6"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/></svg>노선도</button>
+  <button id="tab-add"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>기록하기</button>
+  <button id="tab-album"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4"/></svg>앨범</button>
+</nav>
+<dialog id="dlg-form"></dialog>
+<dialog id="dlg-photo"></dialog>
+<dialog id="dlg-set"></dialog>
+<dialog id="dlg-badge"></dialog>
+<dialog id="dlg-cam" aria-label="사진 찍기"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

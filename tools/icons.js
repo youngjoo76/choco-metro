@@ -1,0 +1,2 @@
+// node tools/icons.js  (playwright 필요)
+const{chromium}=require('playwright'),fs=require('fs'),d=__dirname+'/../www/icons/';(async()=>{const b=await chromium.launch(),p=await b.newPage();for(const n of[180,192,512]){await p.setViewportSize({width:n,height:n});await p.setContent('<style>*{margin:0;display:block}</style>'+fs.readFileSync(d+'icon.svg','utf8'));await p.screenshot({path:d+`icon-${n}.png`})}await b.close()})()
