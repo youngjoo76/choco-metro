@@ -3,6 +3,9 @@ import {RADIUS,esc,dist,panzoom,builtin,kakaoReady,kakaoShops,kakaoMap} from './
 
 const $=i=>document.getElementById(i),framed=window!==window.top;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const wait='노선도를 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.';
+// <dialog> 를 모르는 오래된 브라우저(iOS 15.3 이하)
+for(const d of document.querySelectorAll('dialog'))if(!d.showModal){d.showModal=()=>{d.classList.add('old');d.setAttribute('open','');d.open=true};d.close=()=>{d.removeAttribute('open');d.open=false;d.dispatchEvent(new Event('close'))}}
 const key=()=>ls.get('kakao')||window.KAKAO_JS_KEY||'';
 let net,data,ST,LN,visits=[],pz,cur=-1,line='',only=false;
 
@@ -255,22 +258,22 @@ function openSet(){
   D.innerHTML=`<div class="top"><h2>설정</h2><button class="plain x-btn" type="button" data-close>닫기</button></div><form id="s">
   ${framed?'<p>이 화면은 미리보기라 카카오맵과 백업을 쓸 수 없어요. 앱을 인터넷 주소에 올리면 켜집니다.</p>':`<label for="s-key">카카오맵 JavaScript 키<input id="s-key" autocomplete="off" spellcheck="false" value="${esc(ls.get('kakao')||'')}" placeholder="${window.KAKAO_JS_KEY?'config.js 의 키를 쓰는 중':'비워 두면 내장 지도 사용'}"></label><p class="note">키를 넣으면 역을 열 때마다 카카오맵이 뜨고 매장을 실시간으로 검색해요.</p><button class="go">키 저장</button>
   <fieldset><b>기록 백업</b><p class="note">사진과 기록은 이 기기에만 있어요. 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button type="button" id="s-out">백업 파일 저장</button><button type="button" id="s-in">백업 불러오기</button></div><input id="s-file" type="file" accept=".json,application/json" hidden></fieldset>`}
-  <p class="note">노선과 출구: © OpenStreetMap 기여자(ODbL). 매장: Overture Maps, AllThePlaces (${esc(data.at)}). 메가MGC커피, 서울교통공사와 관계없는 가족용 앱이에요. 출구 좌표는 2024년 11월 기준이라 최근 바뀐 출구는 빠져 있을 수 있어요.</p></form>`;
+  <p class="note">노선과 출구: © OpenStreetMap 기여자(ODbL). 매장: Overture Maps, AllThePlaces (${esc(data?.at??'')}). 메가MGC커피, 서울교통공사와 관계없는 가족용 앱이에요. 출구 좌표는 2024년 11월 기준이라 최근 바뀐 출구는 빠져 있을 수 있어요.</p></form>`;
   D.onclick=e=>{if(e.target.closest('[data-close]'))D.close()};
   $('s').onsubmit=e=>{e.preventDefault();if(framed)return;ls.set('kakao',$('s-key').value.trim());location.reload()};
   if(!framed){
     $('s-out').onclick=async()=>{const u=URL.createObjectURL(await db.backup()),a=document.createElement('a');a.href=u;a.download=`choco-metro-${local(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
-    $('s-in').onclick=()=>$('s-file').click();
+    $('s-in').onclick=()=>data?$('s-file').click():toast(wait);
     $('s-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=await db.restore(f);for(const id of[...photoUrl.keys()])forget(id);D.close();await reload();show('album');toast(`${n}개 기록을 불러왔어요.`)}catch{toast('이 앱의 백업 파일이 아니에요.')}e.target.value=''};
   }
   D.showModal();
 }
-$('btn-set').onclick=()=>data&&openSet();
+$('btn-set').onclick=openSet;
 
 /* ---------- 탭, 검색, 시작 ---------- */
 function show(t){$('view-map').hidden=t!=='map';$('view-album').hidden=t!=='album';if(t!=='map'&&cur>=0)closeSheet();for(const x of['map','album'])t===x?$('tab-'+x).setAttribute('aria-current','page'):$('tab-'+x).removeAttribute('aria-current')}
 $('tab-map').onclick=()=>show('map');$('tab-album').onclick=()=>show('album');
-$('tab-add').onclick=()=>data&&openForm({station:cur>=0?ST[cur].n:''});
+$('tab-add').onclick=()=>!data?toast(wait):openForm({station:cur>=0?ST[cur].n:''});
 $('zi').onclick=()=>pz?.zoom(1.4);$('zo').onclick=()=>pz?.zoom(1/1.4);
 const hits=()=>{const L=ST?matches($('q').value).slice(0,8):[];$('hits').hidden=!$('q').value.trim();$('hits').innerHTML=L.map(({s,i})=>`<li><button data-i="${i}">${esc(label(s.n))}<span class="dots">${s.l.slice(0,2).map(lineTag).join('')}</span><b>${data.st[i].c}곳</b></button></li>`).join('')||'<li class="pad">찾는 역이 없어요.</li>'};
 const go=i=>{$('q').value='';$('hits').hidden=true;$('q').blur();if(!shown(i)){line='';only=false;chips()}openStation(i)};
