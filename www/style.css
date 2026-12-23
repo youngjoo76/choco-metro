@@ -125,7 +125,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 16px}dt{c
 .won{display:flex;align-items:center;gap:12px;margin:0 0 16px;background:var(--tint);border-radius:12px;padding:10px 14px}.won p{margin:0}.won svg{width:58px;flex:none}
 .badges{display:flex;gap:14px;overflow-x:auto;list-style:none;padding:4px 0 10px;margin:0}
 .badges button{background:none;padding:0;width:92px;display:block;text-align:center;font-size:14px;line-height:1.25}
-.badges li{flex:none}.badges svg{width:84px;display:block;margin:0 auto 6px}
+.badges li{flex:none;width:92px;text-align:center;font-size:14px;line-height:1.25}.prog{height:12px;max-width:420px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--y)}.badges svg{width:84px;display:block;margin:0 auto 6px}
 .card .nopic{aspect-ratio:1;display:grid;place-items:center;padding:0}.card .nopic svg{width:70%}
 #dlg-photo .nopic{display:grid;place-items:center;background:var(--tint);padding:20px}#dlg-photo .nopic svg{width:170px}
 #dlg-cam{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;background:#1d0f0a;color:#fff;overflow:hidden}

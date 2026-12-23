@@ -27,6 +27,13 @@ const badgeArt=c=>`<path d="M${petal}z" fill="${c}" stroke="${c}" stroke-width="
 const colorOf=n=>{const s=ST.find(s=>s.n===n);return s?LN[s.l[0]].c:'#4a2317'};
 const badge=n=>`<svg viewBox="-21 -21 42 42" role="img" aria-label="${esc(label(n))} 배지">${badgeArt(colorOf(n))}</svg>`;
 
+// 특별 배지: 배지를 받은 역이 10개 늘 때마다 하나
+const STEP=10,TIER=['#d4003b','#0052a4','#00875a','#7b3fa0','#e06a00'];
+const stationsBeen=()=>new Set(visits.map(v=>v.station)).size;
+const star=Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?1.1:2.5;return`${(r*Math.cos(a)).toFixed(2)} ${(r*Math.sin(a)).toFixed(2)}`}).join('L');
+const special=(n,off)=>{const c=off?'#a2948d':TIER[(n/STEP-1)%TIER.length],y=off?'#e4ddd8':'#ffd800',k=off?'#6d5f58':'#4a2317';
+  return`<svg viewBox="-21 -21 42 46" role="img" aria-label="${n}개 역 특별 배지${off?' (아직 못 받음)':''}"><path d="M-10 9l-4 15 6-3 4 4 4-13zM10 9l4 15-6-3-4 4-4-13z" fill="${c}"/><path d="M${petal}z" fill="${y}" stroke="${k}" stroke-width="1.2" stroke-linejoin="round"/><circle r="13.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>${[-6,0,6].map(x=>`<path d="M${star}z" fill="${y}" transform="translate(${x} ${x?-6.5:-8})"/>`).join('')}<text y="7" text-anchor="middle" font-family="'Do Hyeon',sans-serif" font-size="${n>99?11:14}" fill="#fff">${n}</text></svg>`};
+
 /* ---------- 데이터 ---------- */
 const exitsOf=i=>data.st[i].e.map(([ref,lng,lat])=>({ref,lng,lat}));
 // 매장마다 가장 가까운 출구와 직선거리를 붙인다
@@ -218,8 +225,8 @@ async function save(e){
   first?openBadge(v.station):toast(old?'고쳤어요.':`${label(v.station)} 방문을 기록했어요.`);
 }
 function openBadge(n){
-  const D=$('dlg-badge'),c=new Set(visits.map(v=>v.station)).size;
-  D.innerHTML=`${badge(n)}<h2>${esc(label(n))} 배지 획득!</h2><p>지금까지 배지 ${c}개를 모았어요.</p><div class="row"><button class="go" data-a="map">노선도에서 보기</button><button data-a="ok">앨범 보기</button></div>`;
+  const D=$('dlg-badge'),c=stationsBeen(),sp=c%STEP===0;
+  D.innerHTML=`${sp?special(c):badge(n)}<h2>${sp?`${c}개 역 특별 배지 획득!`:`${esc(label(n))} 배지 획득!`}</h2><p>${sp?`${esc(label(n))} 배지로 ${c}개를 채웠어요. 대단해요!`:`지금까지 배지 ${c}개를 모았어요. 특별 배지까지 ${STEP-c%STEP}개 남았어요.`}</p><div class="row"><button class="go" data-a="map">노선도에서 보기</button><button data-a="ok">앨범 보기</button></div>`;
   D.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;D.close();if(b.dataset.a==='map'){show('map');const s=ST[indexOf(n)];requestAnimationFrame(()=>pz.center(s.x,s.y,Math.max(pz.v.k,1.1)))}};
   D.showModal();
 }
@@ -235,7 +242,7 @@ function drawAlbum(){
   for(const v of V){const d=new Date(v.at),k=`${d.getFullYear()}년 ${d.getMonth()+1}월`;M.has(k)?M.get(k).push(v):M.set(k,[v])}
   A.innerHTML=`<div class="sum"><div><span class="big">${visits.length}잔</span>지금까지 기록한 방문</div><div><span class="big">${names.length}개 역</span>배지를 받은 역</div><div><span class="big">${new Set(ST.filter(s=>names.includes(s.n)).flatMap(s=>s.l)).size}개 노선</span>다녀온 역이 있는 노선</div></div>
   <div class="album">${db.volatile?'<p class="err">이 화면에서는 기록이 저장되지 않아요. 창을 닫으면 사라집니다.</p>':framed?'<p class="note">미리보기 화면이라 기록은 이 브라우저에만 남아요. 진짜 추억은 앱을 설치한 뒤에 남겨 주세요.</p>':''}<div class="bar"><select id="flt" aria-label="역으로 골라 보기"><option value="">모든 역</option>${names.sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option value="${esc(n)}"${n===filter?' selected':''}>${esc(label(n))}</option>`).join('')}</select></div>
-  ${filter?'':`<h2>모은 배지</h2><ul class="badges">${[...new Set(visits.map(v=>v.station))].map(n=>`<li><button data-st="${esc(n)}">${badge(n)}${esc(label(n))}</button></li>`).join('')}</ul>`}
+  ${filter?'':`<h2>특별 배지</h2><ul class="badges">${Array.from({length:Math.floor(names.length/STEP)},(_,i)=>`<li>${special((i+1)*STEP)}${(i+1)*STEP}개 역</li>`).join('')}<li>${special((Math.floor(names.length/STEP)+1)*STEP,true)}${STEP-names.length%STEP}개 남음</li></ul><div class="prog" aria-hidden="true"><i style="width:${names.length%STEP*100/STEP}%"></i></div><h2>모은 배지</h2><ul class="badges">${[...new Set(visits.map(v=>v.station))].map(n=>`<li><button data-st="${esc(n)}">${badge(n)}${esc(label(n))}</button></li>`).join('')}</ul>`}
   ${[...M].map(([k,L])=>`<h2>${k}</h2><div class="grid">${L.map(v=>`<button class="card" data-v="${esc(v.id)}">${v.photo?`<img src="${src(v)}" alt="" loading="lazy">`:`<div class="nopic">${badge(v.station)}</div>`}<span><b>${esc(label(v.station))}</b>${esc(new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'short'}).format(v.at))}<br>${esc(v.shop?(v.shop.name==='메가MGC커피'?short(v.shop.addr):v.shop.name):'지점 미선택')}</span></button>`).join('')}</div>`).join('')}</div>`;
   $('flt').onchange=e=>{filter=e.target.value;drawAlbum()};
 }
