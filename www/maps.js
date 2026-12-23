@@ -85,8 +85,18 @@ export function kakaoMap(K,box,st,exits,shops,onShop){
   const L=p=>new K.LatLng(p.lat,p.lng),map=new K.Map(box.firstChild,{center:L(st),level:3}),b=new K.LatLngBounds();
   b.extend(L(st));
   const pin=(p,html,cls,z,fn)=>{const e=document.createElement(fn?'button':'span');e.textContent=html;e.style.cssText=cls;if(fn)e.onclick=fn;new K.CustomOverlay({map,position:L(p),content:e,zIndex:z,yAnchor:.5})};
-  for(const e of exits){b.extend(L(e));new K.Circle({map,center:L(e),radius:RADIUS,strokeWeight:1,strokeColor:'#c9a400',strokeOpacity:.5,fillColor:'#ffd800',fillOpacity:.05});pin(e,e.ref||'출','background:#ffd800;color:#2e1610;border:1.5px solid #2e1610;border-radius:4px;padding:0 6px;font:600 12px/18px sans-serif',2)}
-  shops.forEach((s,i)=>{if(s.d<=RADIUS)b.extend(L(s));pin(s,i+1,`background:#4a2317;color:#fff;border:2px solid #fff;border-radius:50%;min-height:0;width:36px;height:36px;padding:0;font:600 15px sans-serif;opacity:${s.d<=RADIUS?1:.6}`,3,()=>onShop(i))});
-  map.setBounds(b);
+  for(const e of exits){b.extend(L(e));pin(e,e.ref||'출','background:#ffd800;color:#2e1610;border:1.5px solid #2e1610;border-radius:4px;padding:0 6px;font:600 12px/18px sans-serif',2)}
+  // 겹친 원들의 바깥 테두리만 그린다: 다른 원 안에 들어가는 호는 뺀다
+  for(const e of exits){
+    const ky=RADIUS/KY,kx=ky/Math.cos(e.lat*rad);let run=[];
+    const flush=()=>{if(run.length>1)new K.Polyline({map,path:run.map(L),strokeWeight:4,strokeColor:'#e0a800',strokeOpacity:.9});run=[]};
+    for(let a=0;a<=360;a+=3){const p={lat:e.lat+ky*Math.sin(a*rad),lng:e.lng+kx*Math.cos(a*rad)};
+      if(exits.some(o=>o!==e&&dist(o,p)<RADIUS-.5))flush();else run.push(p)}
+    flush();
+  }
+  shops.forEach((s,i)=>{if(s.d<=RADIUS)b.extend(L(s));
+    if(s.d<=RADIUS&&exits.length){const t=document.createElement('span');t.textContent=tag(s);t.className='ktag';new K.CustomOverlay({map,position:L(s),content:t,zIndex:4,yAnchor:-.75})}
+    pin(s,i+1,`background:#4a2317;color:#fff;border:2px solid #fff;border-radius:50%;min-height:0;width:36px;height:36px;padding:0;font:600 15px sans-serif;opacity:${s.d<=RADIUS?1:.6}`,3,()=>onShop(i))});
+  map.setBounds(b,24,22,30,22);
   return{focus(i){map.setLevel(2);map.panTo(L(shops[i]))}};
 }

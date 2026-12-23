@@ -81,27 +81,34 @@ $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 
 /* ---------- 역 정보 ---------- */
 let sheetShops=[],ticket=0;
+// 카카오 실시간 검색 결과. 앱을 켜 둔 동안만 기억한다
+const liveMemo=new Map();
+function liveShops(K,i){
+  if(!liveMemo.has(i)){const far=Math.max(0,...exitsOf(i).map(e=>dist(ST[i],e)));liveMemo.set(i,kakaoShops(K,ST[i],far+500).then(L=>measure(i,L)).catch(e=>{liveMemo.delete(i);throw e}))}
+  return liveMemo.get(i);
+}
 async function openStation(i,move=true){
   const my=++ticket;cur=i;const s=ST[i];show('map');$('sheet').hidden=false;paint();
   if(move)requestAnimationFrame(()=>pz.center(s.x,s.y,Math.max(pz.v.k,.9),innerWidth<760?$('metro').clientHeight*.32:0));
   renderSheet(i,bundled(i),'');
   $('sheet').scrollTop=0;
-  if(!key())return drawMap(i,null);
+  drawMap(i,null); // 내장 지도를 먼저 보여주고, 카카오가 준비되면 바꾼다
+  if(!key()||framed)return;
   try{
     const K=await kakaoReady(key());if(my!==ticket)return;
     let live=null;
-    try{const far=Math.max(0,...exitsOf(i).map(e=>dist(s,e)));live=measure(i,await kakaoShops(K,s,far+500))}catch{}
+    try{live=await liveShops(K,i)}catch{}
     if(my!==ticket)return;
     if(live)renderSheet(i,live,'카카오맵에서 방금 검색한 결과');
     drawMap(i,K);
-  }catch{if(my===ticket){drawMap(i,null);toast('카카오맵에 연결하지 못해 내장 지도로 보여드려요. 키와 등록 도메인을 확인하세요.')}}
+  }catch{if(my===ticket){toast('카카오맵에 연결하지 못해 내장 지도로 보여드려요. 키와 등록 도메인을 확인하세요.')}}
 }
 let mapApi=null;
 async function drawMap(i,K){
   mapApi=null;const box=$('map'),ex=exitsOf(i);
   const pick=n=>{mapApi?.focus(n);const li=$('sheet').querySelector(`li[data-n="${n}"]`);li?.scrollIntoView({block:'nearest'})};
   const api=K?kakaoMap(K,box,ST[i],ex,sheetShops,pick):await builtin(box,i,ST[i],ex,sheetShops,pick);
-  if(box===$('map'))mapApi=api;
+  if(api&&box===$('map'))mapApi=api;
 }
 function renderSheet(i,shops,live){
   const s=ST[i],ex=exitsOf(i),inn=ex.length?shops.filter(x=>x.d<=RADIUS):[],out=shops.filter(x=>!inn.includes(x)).slice(0,5),mine=visits.filter(v=>v.station===s.n);
@@ -158,10 +165,13 @@ function openForm({station='',shop=null,edit=null,mission=false}){
   $('dlg-form').scrollTop=0;
 }
 const err=t=>{$('f-err').textContent=t;$('f-err').hidden=!t};
-function fillShops(want,here){
-  const i=indexOf($('f-st').value),same=(a,b)=>a&&b&&dist(a,b)<30;
-  let L=i<0?[]:bundled(i);
-  if(i>=0&&i===cur&&sheetShops.length)L=sheetShops;
+function fillShops(want,here,live){
+  const f=F,i=indexOf($('f-st').value),same=(a,b)=>a&&b&&dist(a,b)<30;
+  let L=i<0?[]:live??bundled(i);
+  if(!live&&i>=0&&i===cur&&sheetShops.length)L=sheetShops;
+  if(!live&&i>=0&&key()&&!framed){ // 지점 이름이 있는 카카오 목록으로 바꾼다. 그사이 고른 매장은 유지
+    kakaoReady(key()).then(K=>liveShops(K,i)).then(R=>{if(f!==F||indexOf($('f-st').value)!==i||!$('dlg-form').open||!R.length)return;const x=F.shops[+$('f-shop').value];fillShops(x&&(R.find(r=>dist(r,x)<30)??x),null,R)}).catch(()=>{});
+  }
   if(want&&!L.some(x=>same(x,want)))L=[want,...L];
   F.shops=L;
   const near=here&&L.length?L.indexOf(L.reduce((a,b)=>dist(here,b)<dist(here,a)?b:a)):-1,k=want?L.findIndex(x=>same(x,want)):near>=0?near:L.length?0:-1;
@@ -263,7 +273,7 @@ function openPhoto(id){
 function openSet(){
   const D=$('dlg-set');
   D.innerHTML=`<div class="top"><h2>설정</h2><button class="plain x-btn" type="button" data-close>닫기</button></div><form id="s">
-  ${framed?'<p>이 화면은 미리보기라 카카오맵과 백업을 쓸 수 없어요. 앱을 인터넷 주소에 올리면 켜집니다.</p>':`<label for="s-key">카카오맵 JavaScript 키<input id="s-key" autocomplete="off" spellcheck="false" value="${esc(ls.get('kakao')||'')}" placeholder="${window.KAKAO_JS_KEY?'config.js 의 키를 쓰는 중':'비워 두면 내장 지도 사용'}"></label><p class="note">키를 넣으면 역을 열 때마다 카카오맵이 뜨고 매장을 실시간으로 검색해요.</p><button class="go">키 저장</button>
+  ${framed?'<p>이 화면은 미리보기라 카카오맵과 백업을 쓸 수 없어요. 앱을 인터넷 주소에 올리면 켜집니다.</p>':`<label for="s-key">카카오맵 JavaScript 키<input id="s-key" autocomplete="off" spellcheck="false" value="${esc(ls.get('kakao')||'')}" placeholder="${window.KAKAO_JS_KEY?'이미 연결되어 있어요':'비워 두면 내장 지도 사용'}"></label><p class="note">키를 넣으면 역을 열 때마다 카카오맵이 뜨고 매장을 실시간으로 검색해요.</p><button class="go">키 저장</button>
   <fieldset><b>기록 백업</b><p class="note">사진과 기록은 이 기기에만 있어요. 휴대폰을 바꾸거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="row"><button type="button" id="s-out">백업 파일 저장</button><button type="button" id="s-in">백업 불러오기</button></div><input id="s-file" type="file" accept=".json,application/json" hidden></fieldset>`}
   <p class="note">노선과 출구: © OpenStreetMap 기여자(ODbL). 매장: Overture Maps, AllThePlaces (${esc(data?.at??'')}). 메가MGC커피, 서울교통공사와 관계없는 가족용 앱이에요. 출구 좌표는 2024년 11월 기준이라 최근 바뀐 출구는 빠져 있을 수 있어요.</p></form>`;
   D.onclick=e=>{if(e.target.closest('[data-close]'))D.close()};

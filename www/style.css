@@ -65,7 +65,7 @@ svg.i,nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:
 .count{background:var(--y);color:var(--on-y);padding:14px 16px;display:flex;gap:14px;align-items:center}
 .count .big{font-size:56px;line-height:.9;flex:none}
 .count p{margin:0}
-.map{position:relative;height:300px;background:var(--land);overflow:hidden}
+.map{position:relative;height:360px;background:var(--land);overflow:hidden}
 .map>svg,.map>div{width:100%;height:100%;display:block;touch-action:none}
 .map .road{fill:none;stroke:var(--road);stroke-linecap:round;stroke-linejoin:round}
 .map .near{fill:var(--c2)}.map .edge{fill:none;stroke:var(--c3);stroke-width:3}
@@ -140,10 +140,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 16px}dt{c
 #dlg-cam .fail input{position:absolute;opacity:0;width:1px;height:1px}
 #dlg-badge{text-align:center;padding:28px 20px 20px}#dlg-badge svg{width:min(230px,60vw)}#dlg-badge h2{font-size:32px;margin:12px 0 6px}#dlg-badge p{margin:0 0 18px}
 @media(prefers-reduced-motion:no-preference){#dlg-badge[open] svg{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3) rotate(-25deg)}}}
+.ktag{font-size:13px;font-weight:600;line-height:1.3;color:#2e1610;background:#fff;border:1px solid #4a2317;border-radius:6px;padding:1px 6px;pointer-events:none;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;z-index:30;max-width:calc(100vw - 32px);width:max-content}
 @media(max-width:760px){
  header h1{font-size:22px}header{gap:8px}#btn-set{padding:8px 2px}
  #sheet{position:absolute;left:0;right:0;bottom:0;width:auto;height:78%;border:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 30px #0004}
- .map{height:260px}.grid{grid-template-columns:1fr 1fr}
+ .map{height:330px}.grid{grid-template-columns:1fr 1fr}
 }
 dialog.old{position:fixed;left:0;right:0;top:4vh;margin:auto;z-index:50;box-shadow:0 0 0 100vmax #1d0f0ab3}dialog:not([open]){display:none}
